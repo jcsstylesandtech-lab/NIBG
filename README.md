@@ -22,15 +22,21 @@ Upload the contents of `dist/` to any static web host. Pages use hash links
 
 ```bash
 npm run build
-# copy dist/ to an empty folder, remove the /_sdk/ script tag from index.html
-# (it only exists on the original host), add an empty .nojekyll file, then:
+# copy dist/ to an empty folder, add an empty .nojekyll file, then:
 git init -b gh-pages && git add -A && git commit -m "Deploy"
 git push -f https://github.com/jcsstylesandtech-lab/NIBG.git gh-pages
 node scripts/check-live.mjs https://jcsstylesandtech-lab.github.io/NIBG/
 ```
 
-On GitHub Pages the contact form shows the email and phone number instead of
-sending, because message storage only exists on the original hosting platform.
+## Contact form
+
+`public/contact.php` emails each message to info@nigeriaindonesiabusinessgroup.com
+using the Namecheap hosting's mail server (copied into `dist/` by the build).
+Upload it with the rest of `dist/` to the domain's `public_html`. Copies of the
+site elsewhere (GitHub Pages) post to `https://nigeriaindonesiabusinessgroup.com/contact.php`,
+so the script must be live on the domain for any copy to send.
+Settings (recipient, sender, allowed sites, rate limit) are at the top of the file.
+Tests fake the script's reply, so they never send real email.
 
 ## Where things are
 
@@ -58,5 +64,5 @@ Runs in the installed Google Chrome at desktop and phone sizes against the produ
 - Have the Privacy policy and Terms and conditions reviewed by NIBG's legal adviser.
 - Confirm the governance structure, priority sectors and membership details on the site.
 - Set the exact office location for the map (`MAP` in `src/content.js`).
-- The contact form saves messages through the hosting platform's data service
-  (`/_sdk/...` script in `index.html`); it only works on that host.
+- Upload `contact.php`, send a test message from the live site, and check it
+  arrives in the info@ inbox (and not in spam).

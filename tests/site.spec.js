@@ -118,16 +118,41 @@ test("services explorer switches with click and arrow keys", async ({ page }) =>
   await expect(panel).toContainText("Investor introductions");
 });
 
-test("contact form validates and never claims a message was sent without the host", async ({ page }) => {
-  await open(page, "/#contact");
-  await page.getByRole("button", { name: /Send message/ }).click();
-  await expect(page.getByTestId("form-status")).toHaveText("");
+// The form posts to contact.php, which emails NIBG. Tests always fake the
+// script's reply with page.route so no real email is ever sent.
+const CONTACT_SCRIPT = "**/contact.php";
+async function fillContact(page) {
   await page.fill("#name", "Test Person");
   await page.fill("#email", "test@example.com");
   await page.fill("#message", "Hello from the test suite.");
+}
+
+test("contact form validates and reports a confirmed send", async ({ page }) => {
+  let posted = null;
+  await page.route(CONTACT_SCRIPT, async (route) => {
+    posted = route.request().postData() || "";
+    await route.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' });
+  });
+  await open(page, "/#contact");
+  await page.getByRole("button", { name: /Send message/ }).click();
+  await expect(page.getByTestId("form-status")).toHaveText("");
+  expect(posted).toBeNull();
+  await fillContact(page);
+  await page.getByRole("button", { name: /Send message/ }).click();
+  await expect(page.getByTestId("form-status")).toHaveText(/message has been sent/);
+  expect(posted).toContain("Hello from the test suite.");
+  await expect(page.locator("#name")).toHaveValue("");
+});
+
+test("contact form never claims a message was sent when the script fails", async ({ page }) => {
+  await page.route(CONTACT_SCRIPT, (route) =>
+    route.fulfill({ status: 500, contentType: "application/json", body: '{"ok":false,"error":"send"}' }));
+  await open(page, "/#contact");
+  await fillContact(page);
   await page.getByRole("button", { name: /Send message/ }).click();
   await expect(page.getByTestId("form-status")).toHaveText(/can’t send messages right now.*info@nigeriaindonesiabusinessgroup\.com/);
-  await expect(page.getByTestId("form-status")).not.toHaveText(/received/);
+  await expect(page.getByTestId("form-status")).not.toHaveText(/sent/);
+  await expect(page.locator("#name")).toHaveValue("Test Person");
 });
 
 test("home page gives an overview of every page", async ({ page }) => {

@@ -70,9 +70,10 @@ export default function Privacy() {
 
             <Part id="storage" title="Where it is kept">
               <p>
-                Messages sent through the contact form are stored by the platform that hosts this website, so
-                the NIBG team can read and answer them. We keep messages only as long as we need them to deal
-                with your enquiry and any relationship that follows from it.
+                Messages sent through the contact form are emailed to NIBG’s inbox
+                ({ORG.email}) through the company that hosts this website and our email, so the NIBG team can
+                read and answer them. We keep messages only as long as we need them to deal with your enquiry
+                and any relationship that follows from it.
               </p>
             </Part>
 
@@ -103,8 +104,8 @@ export default function Privacy() {
                   accept all cookies. Google’s privacy policy applies to it.
                 </li>
                 <li>
-                  <strong className="font-semibold">Our hosting platform</strong> runs the website and stores
-                  contact-form messages for us.
+                  <strong className="font-semibold">Our hosting platform</strong> runs the website and our email,
+                  and delivers contact-form messages to our inbox.
                 </li>
               </ul>
             </Part>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Hero, Explore, Cta } from "../components/Blocks.jsx";
 import { BusinessClock } from "../components/BusinessClock.jsx";
 import { useConsent, setConsent } from "../components/Consent.jsx";
@@ -6,48 +6,42 @@ import { IMG, ORG, MAP } from "../content.js";
 
 const UNAVAILABLE = `The form can’t send messages right now. Please email ${ORG.email} or call ${ORG.phone}.`;
 
-// Submissions go to the hosting platform's data SDK (window.dataSdk),
-// exactly as on the original site. Nothing is reported as sent unless the
-// SDK confirms it.
+// Messages are emailed to NIBG's inbox by public/contact.php, which runs on
+// the PHP hosting behind nigeriaindonesiabusinessgroup.com. On that domain the
+// form posts to the script next to the page; copies of the site elsewhere
+// (GitHub Pages, local preview) post to the live domain's script.
+const SITE_DOMAIN = "nigeriaindonesiabusinessgroup.com";
+const ENDPOINT = (() => {
+  const host = typeof location === "undefined" ? "" : location.hostname;
+  return host === SITE_DOMAIN || host.endsWith(`.${SITE_DOMAIN}`)
+    ? "contact.php"
+    : `https://${SITE_DOMAIN}/contact.php`;
+})();
+
+const FAILURE = {
+  invalid: "Please check your name, email address and message, then try again.",
+  rate: "You’ve sent several messages in a short time. Please wait a few minutes and try again.",
+};
+
+// Nothing is reported as sent unless the script confirms the email went out.
 function ContactForm() {
   const form = useRef(null);
-  const [ready, setReady] = useState(false);
   const [status, setStatus] = useState({ text: "", kind: "" });
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      try {
-        const r = await window.dataSdk?.init({ onDataChanged() {} });
-        if (alive) setReady(Boolean(r?.isOk));
-      } catch {
-        if (alive) setReady(false);
-      }
-    })();
-    return () => { alive = false; };
-  }, []);
 
   const onSubmit = async (e) => {
     e.preventDefault();
     if (!form.current.reportValidity()) return;
-    if (!ready) { setStatus({ text: UNAVAILABLE, kind: "error" }); return; }
     setBusy(true);
     setStatus({ text: "Sending your message…", kind: "" });
-    const d = new FormData(form.current);
     try {
-      const r = await window.dataSdk.create({
-        name: String(d.get("name")).trim(),
-        email: String(d.get("email")).trim(),
-        organization: String(d.get("organization") || "").trim(),
-        message: String(d.get("message")).trim(),
-        submitted_at: new Date().toISOString(),
-      });
-      if (!r?.isOk) throw new Error("create failed");
+      const res = await fetch(ENDPOINT, { method: "POST", body: new FormData(form.current) });
+      const r = await res.json().catch(() => ({}));
+      if (!res.ok || !r.ok) throw Object.assign(new Error("send failed"), { code: r.error });
       form.current.reset();
-      setStatus({ text: "Thank you. Your message has been received.", kind: "ok" });
-    } catch {
-      setStatus({ text: "Your message could not be sent. Please try again.", kind: "error" });
+      setStatus({ text: "Thank you. Your message has been sent and the NIBG team will reply by email.", kind: "ok" });
+    } catch (err) {
+      setStatus({ text: FAILURE[err.code] ?? UNAVAILABLE, kind: "error" });
     } finally {
       setBusy(false);
     }
@@ -70,6 +64,11 @@ function ContactForm() {
       <div className="sm:col-span-2">
         <label htmlFor="message" className="mb-2 block font-medium">Your message</label>
         <textarea id="message" name="message" data-lenis-prevent className="fld" maxLength={3000} required />
+      </div>
+      {/* Spam trap: hidden from people, filled in by bots. contact.php drops anything with it set. */}
+      <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+        <label htmlFor="website">Leave this field empty</label>
+        <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
       <div className="flex flex-wrap items-center gap-5 sm:col-span-2">
         <button type="submit" className="btn" disabled={busy}>{busy ? "Sending…" : "Send message"} <span className="arr" aria-hidden="true">→</span></button>
