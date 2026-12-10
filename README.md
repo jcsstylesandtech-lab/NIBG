@@ -15,14 +15,31 @@ npm run build      # production build into dist/
 npm run preview    # serve the production build on http://localhost:4173
 ```
 
-Upload the contents of `dist/` to any static web host. Pages use hash links
-(`#about`, `#services` …), so no server routing setup is needed.
+Pages have clean addresses (`/about`, `/services` …). The server must send
+every address to `index.html`: on cPanel the included `.htaccess` does this
+(it's in `dist/` after a build, as a hidden file). Old `#about`-style links
+forward to the clean address automatically.
 
-## Redeploy to GitHub Pages
+## Upload to cPanel (nigeriaindonesiabusinessgroup.com)
 
 ```bash
 npm run build
-# copy dist/ to an empty folder, add an empty .nojekyll file, then:
+cd dist && zip -qr -X ../NIBG-cpanel-upload.zip . -x '*.DS_Store'
+```
+
+Upload the zip to `public_html` in File Manager and extract it there.
+Once the domain's SSL certificate works, turn on the https redirect in
+`public/.htaccess` (instructions inside).
+
+## Redeploy to GitHub Pages
+
+The site lives in the `/NIBG/` folder there, so build with that base, and
+copy `index.html` to `404.html` so addresses like `/NIBG/about` load the site.
+
+```bash
+BASE_PATH=/NIBG/ npm run build
+# copy dist/ to an empty folder, copy index.html to 404.html,
+# add an empty .nojekyll file, then:
 git init -b gh-pages && git add -A && git commit -m "Deploy"
 git push -f https://github.com/jcsstylesandtech-lab/NIBG.git gh-pages
 node scripts/check-live.mjs https://jcsstylesandtech-lab.github.io/NIBG/

@@ -101,7 +101,7 @@ export default function About() {
       </section>
 
       <Explore current="about" />
-      <Cta lines={["Build stronger", "connections."]} sentence="Join the platform bringing Nigerian and Indonesian businesses, investors and institutions closer together." action={{ label: "Explore membership", to: "#membership" }} bg={IMG.ctaAbout} />
+      <Cta lines={["Build stronger", "connections."]} sentence="Join the platform bringing Nigerian and Indonesian businesses, investors and institutions closer together." action={{ label: "Explore membership", to: "membership" }} bg={IMG.ctaAbout} />
     </>
   );
 }

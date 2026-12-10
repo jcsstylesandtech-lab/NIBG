@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { IMG, ORG, PAGES } from "../content.js";
+import { IMG, ORG, PAGES, href } from "../content.js";
 import { scrollToTop } from "../motion.js";
 import { openConsentSettings } from "./Consent.jsx";
 import { SectionBg } from "./Blocks.jsx";
@@ -96,7 +96,7 @@ export function Header({ route }) {
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocus(false); }}
     >
       <div className="wrap flex h-full items-center justify-between gap-6">
-        <a href="#" className="brand flex items-center gap-3 no-underline" aria-label={`${ORG.short} home`}>
+        <a href={href("home")} className="brand flex items-center gap-3 no-underline" aria-label={`${ORG.short} home`}>
           <span className="neu grid h-11 w-11 place-items-center !rounded-full">
             <img src={IMG.mark} alt="" width="32" height="32" className="h-8 w-8 object-contain" />
           </span>
@@ -104,12 +104,12 @@ export function Header({ route }) {
         </a>
 
         <nav aria-label="Main" className="neu-nav hidden items-center gap-1 p-1.5 lg:flex">
-          {[{ id: "home", label: "Home", href: "#" }, ...PAGES].map((p) => (
-            <a key={p.id} href={p.href ?? `#${p.id}`} className="nav-link" aria-current={route === p.id ? "page" : undefined}>
+          {[{ id: "home", label: "Home" }, ...PAGES].map((p) => (
+            <a key={p.id} href={href(p.id)} className="nav-link" aria-current={route === p.id ? "page" : undefined}>
               {p.label}
             </a>
           ))}
-          <a href="#contact" className="btn btn-sm ml-1" aria-current={route === "contact" ? "page" : undefined}>
+          <a href={href("contact")} className="btn btn-sm ml-1" aria-current={route === "contact" ? "page" : undefined}>
             Contact
           </a>
         </nav>
@@ -127,9 +127,9 @@ export function Header({ route }) {
 
       <nav id="mobile-nav" aria-label="Main" hidden={!open} className="mobile-nav lg:hidden" data-field="paper">
         <ul className="wrap grid gap-3 py-6">
-          {[{ id: "home", label: "Home", href: "#" }, ...PAGES, { id: "contact", label: "Contact" }].map((p) => (
+          {[{ id: "home", label: "Home" }, ...PAGES, { id: "contact", label: "Contact" }].map((p) => (
             <li key={p.id}>
-              <a href={p.href ?? `#${p.id}`} className="nav-link block !px-5 !py-4 t-lead font-semibold" aria-current={route === p.id ? "page" : undefined}>
+              <a href={href(p.id)} className="nav-link block !px-5 !py-4 t-lead font-semibold" aria-current={route === p.id ? "page" : undefined}>
                 {p.label}
               </a>
             </li>
@@ -160,13 +160,13 @@ export function Footer() {
           </div>
           <nav aria-label="Footer" className="rise md:col-span-6 md:col-start-7" style={{ "--i": 2 }}>
             <ul className="grid grid-cols-2 gap-x-8 gap-y-3 t-body sm:grid-cols-3">
-              <li><a className="link" href="#">Home</a></li>
+              <li><a className="link" href={href("home")}>Home</a></li>
               {PAGES.map((p) => (
-                <li key={p.id}><a className="link" href={`#${p.id}`}>{p.label}</a></li>
+                <li key={p.id}><a className="link" href={href(p.id)}>{p.label}</a></li>
               ))}
-              <li><a className="link" href="#contact">Contact</a></li>
-              <li><a className="link" href="#privacy">Privacy policy</a></li>
-              <li><a className="link" href="#terms">Terms and conditions</a></li>
+              <li><a className="link" href={href("contact")}>Contact</a></li>
+              <li><a className="link" href={href("privacy")}>Privacy policy</a></li>
+              <li><a className="link" href={href("terms")}>Terms and conditions</a></li>
             </ul>
           </nav>
         </div>
@@ -174,8 +174,8 @@ export function Footer() {
         <div className="mt-24 flex flex-wrap items-center justify-between gap-4 t-small">
           <p className="soft">© {new Date().getFullYear()} {ORG.name} ({ORG.short}). All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-3">
-            <a href="#privacy" className="link font-medium">Privacy policy</a>
-            <a href="#terms" className="link font-medium">Terms and conditions</a>
+            <a href={href("privacy")} className="link font-medium">Privacy policy</a>
+            <a href={href("terms")} className="link font-medium">Terms and conditions</a>
             <button type="button" onClick={openConsentSettings} className="link font-medium">Cookie settings</button>
             <button type="button" onClick={() => scrollToTop()} className="neu-btn px-4 py-2 font-medium">Back to top ↑</button>
           </div>

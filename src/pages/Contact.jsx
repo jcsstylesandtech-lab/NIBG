@@ -14,7 +14,7 @@ const SITE_DOMAIN = "nigeriaindonesiabusinessgroup.com";
 const ENDPOINT = (() => {
   const host = typeof location === "undefined" ? "" : location.hostname;
   return host === SITE_DOMAIN || host.endsWith(`.${SITE_DOMAIN}`)
-    ? "contact.php"
+    ? `${import.meta.env.BASE_URL}contact.php`
     : `https://${SITE_DOMAIN}/contact.php`;
 })();
 

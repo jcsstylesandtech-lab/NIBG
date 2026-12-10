@@ -19,9 +19,9 @@ export default function Home() {
 
       <Statements
         items={[
-          { field: "red", img: IMG.logistics, alt: "Containers and trucks at a busy logistics yard", title: "Trade, both ways", text: "Find export and import opportunities, understand local markets, and meet buyers, suppliers and distributors in the other country.", link: { label: "Our services", to: "#services" } },
-          { field: "deep", bg: IMG.lagos, img: IMG.jakarta, alt: "The Jakarta business district at golden hour", title: "Capital that crosses", text: "We connect investors and project promoters with joint ventures and commercially viable projects in Nigeria and Indonesia.", link: { label: "Our impact", to: "#impact" } },
-          { field: "green", bg: IMG.membership, img: IMG.events, alt: "A business panel speaking to a seated audience", title: "The right room", text: "Business-to-business meetings, investor introductions and trade missions that turn interest into productive relationships.", link: { label: "Upcoming events", to: "#events" } },
+          { field: "red", img: IMG.logistics, alt: "Containers and trucks at a busy logistics yard", title: "Trade, both ways", text: "Find export and import opportunities, understand local markets, and meet buyers, suppliers and distributors in the other country.", link: { label: "Our services", to: "services" } },
+          { field: "deep", bg: IMG.lagos, img: IMG.jakarta, alt: "The Jakarta business district at golden hour", title: "Capital that crosses", text: "We connect investors and project promoters with joint ventures and commercially viable projects in Nigeria and Indonesia.", link: { label: "Our impact", to: "impact" } },
+          { field: "green", bg: IMG.membership, img: IMG.events, alt: "A business panel speaking to a seated audience", title: "The right room", text: "Business-to-business meetings, investor introductions and trade missions that turn interest into productive relationships.", link: { label: "Upcoming events", to: "events" } },
         ]}
       />
 

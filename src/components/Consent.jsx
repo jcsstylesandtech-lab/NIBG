@@ -1,3 +1,4 @@
+import { href } from "../content.js";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 // Cookie and storage consent.
@@ -75,7 +76,7 @@ export function CookieBanner() {
         This site keeps your choices in your browser so it works properly. The office map on the
         contact page comes from Google Maps, which sets its own cookies. Accept all to show the map,
         or keep essential storage only.{" "}
-        <a href="#privacy" className="link font-semibold">Privacy policy</a>
+        <a href={href("privacy")} className="link font-semibold">Privacy policy</a>
       </p>
       <div className="mt-5 flex flex-wrap gap-3">
         <button ref={first} type="button" className="btn btn-sm" onClick={() => setConsent("all")}>Accept all</button>

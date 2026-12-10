@@ -12,8 +12,9 @@ import Terms from "./pages/Terms.jsx";
 import { startSmoothScroll, startScrollFx, scrollToTop } from "./motion.js";
 import { CookieBanner } from "./components/Consent.jsx";
 
-// Plain hash routes (#about, #services …) so the built site runs on any
-// static host, from a folder, and inside the Claude preview.
+// Clean page addresses (/about, /services …). The server sends every
+// address to index.html (public/.htaccess on cPanel, 404.html on GitHub
+// Pages), and this reads the page name from the path.
 const ROUTES = {
   home: { title: "Home", Page: Home },
   about: { title: "About", Page: About },
@@ -25,10 +26,20 @@ const ROUTES = {
   privacy: { title: "Privacy policy", Page: Privacy },
   terms: { title: "Terms and conditions", Page: Terms },
 };
+const BASE = import.meta.env.BASE_URL;   // "/" on the domain, "/NIBG/" on GitHub Pages
+
 const readRoute = () => {
-  const h = window.location.hash.slice(1);
-  return ROUTES[h] ? h : "home";
+  const path = decodeURIComponent(window.location.pathname);
+  const name = (path.startsWith(BASE) ? path.slice(BASE.length) : path).replace(/\/+$/, "").replace(/\.html$/, "");
+  return ROUTES[name] ? name : "home";
 };
+
+// Old links used #about, #services …; send them to the clean address.
+function upgradeHashLink() {
+  const h = window.location.hash.slice(1);
+  if (ROUTES[h]) history.replaceState(null, "", `${BASE}${h === "home" ? "" : h}`);
+  else if (window.location.hash === "#") history.replaceState(null, "", window.location.pathname);
+}
 
 // Parts of each section rise in as they enter; anything still hidden after
 // a few seconds is shown anyway, so no content depends on the animation.
@@ -49,13 +60,30 @@ function useReveal(route) {
 }
 
 export default function App() {
-  const [route, setRoute] = useState(readRoute);
+  const [route, setRoute] = useState(() => { upgradeHashLink(); return readRoute(); });
 
   useEffect(() => {
     startSmoothScroll();
-    const onHash = () => { setRoute(readRoute()); scrollToTop({ immediate: true }); };
-    window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
+    const show = () => { setRoute(readRoute()); scrollToTop({ immediate: true }); };
+
+    // Links to our own pages change the address without reloading the site.
+    const onClick = (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest?.("a[href]");
+      if (!a || a.target || a.hasAttribute("download")) return;
+      const url = new URL(a.href, window.location.href);
+      if (url.origin !== window.location.origin || !url.pathname.startsWith(BASE) || url.hash) return;
+      if (/\.[a-z0-9]+$/i.test(url.pathname)) return;   // real files (contact.php, images)
+      e.preventDefault();
+      if (url.pathname !== window.location.pathname) history.pushState(null, "", url.pathname);
+      show();
+    };
+    document.addEventListener("click", onClick);
+    window.addEventListener("popstate", show);
+    return () => {
+      document.removeEventListener("click", onClick);
+      window.removeEventListener("popstate", show);
+    };
   }, []);
 
   // Parallax and scroll-scrubbed motion, rebuilt for each page.

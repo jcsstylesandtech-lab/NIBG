@@ -12,7 +12,7 @@ for (const [name, ctxOpts] of [["desktop", { viewport: { width: 1440, height: 90
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("response", (r) => { if (r.status() >= 400 && r.url().startsWith(base)) errors.push(`${r.status()} ${r.url()}`); });
   for (const pg of pages) {
-    await p.goto(`${base}#${pg}`, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await p.goto(`${base}${pg}`, { waitUntil: "domcontentloaded", timeout: 60000 });
     await p.waitForSelector("#preloader", { state: "detached", timeout: 20000 });
     const h1 = (await p.locator("h1").innerText()).replace(/\s+/g, " ");
     await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } });
@@ -20,7 +20,7 @@ for (const [name, ctxOpts] of [["desktop", { viewport: { width: 1440, height: 90
     const broken = await p.$$eval("img", (imgs) => imgs.filter((i) => i.complete && i.naturalWidth === 0).length);
     const imgs = await p.locator("img").count();
     if (broken) problems++;
-    console.log(`${name.padEnd(7)} #${(pg || "home").padEnd(10)} "${h1}"  images ${imgs - broken}/${imgs}`);
+    console.log(`${name.padEnd(7)} /${(pg || "").padEnd(10)} "${h1}"  images ${imgs - broken}/${imgs}`);
   }
   if (errors.length) { problems += errors.length; console.log(`${name} errors:`, errors.slice(0, 5)); }
   await ctx.close();

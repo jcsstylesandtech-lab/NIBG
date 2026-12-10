@@ -10,7 +10,7 @@ export default function Events() {
         field="green"
         lines={["In the", "same room."]}
         sentence="Trade missions, forums and roundtables that bring businesses, investors and decision-makers from both countries together."
-        action={{ label: "Ask about upcoming events", to: "#contact" }}
+        action={{ label: "Ask about upcoming events", to: "contact" }}
         img={IMG.events}
         alt="A business panel discussion on a stage in front of a seated audience"
         bg={IMG.ctaMembership}
@@ -49,7 +49,7 @@ export default function Events() {
       <BusinessClock id="event-clock" />
 
       <Explore current="events" />
-      <Cta lines={["See you in", "the room."]} sentence="Ask the NIBG team about upcoming trade missions, forums and roundtables." action={{ label: "Ask about events", to: "#contact" }} bg={IMG.ctaEvents} />
+      <Cta lines={["See you in", "the room."]} sentence="Ask the NIBG team about upcoming trade missions, forums and roundtables." action={{ label: "Ask about events", to: "contact" }} bg={IMG.ctaEvents} />
     </>
   );
 }

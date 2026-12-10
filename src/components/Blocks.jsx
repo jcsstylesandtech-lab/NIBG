@@ -1,4 +1,4 @@
-import { IMG, PAGES, OVERVIEW } from "../content.js";
+import { IMG, PAGES, OVERVIEW, href } from "../content.js";
 import { scrollToId } from "../motion.js";
 
 /** Background photo for a coloured section: drifts slowly with the scroll,
@@ -16,7 +16,7 @@ export function SectionBg({ src, pos = "50% 50%", speed = -0.1 }) {
 export function Hero({ field = "green", lines, sentence, action, img, alt = "", imgPos = "50% 50%", bg }) {
   const [a, b] = lines;
   const withBg = !!bg;   // red heroes included; red content sections stay plain
-  const isLink = action.to?.startsWith("#");
+  const isLink = Boolean(action.to);
   return (
     <section className={`hero${withBg ? " hero--bg" : ""}`} data-field="paper">
       <div className="hero-top" />
@@ -36,7 +36,7 @@ export function Hero({ field = "green", lines, sentence, action, img, alt = "", 
             <p className="rise t-lead leading-snug">{sentence}</p>
             <div className="rise mt-8" style={{ "--i": 1 }}>
               {isLink ? (
-                <a className="btn" href={action.to}>{action.label} <span className="arr" aria-hidden="true">→</span></a>
+                <a className="btn" href={href(action.to)}>{action.label} <span className="arr" aria-hidden="true">→</span></a>
               ) : (
                 <button type="button" className="btn" onClick={() => scrollToId(action.scroll)}>{action.label} <span className="arr" aria-hidden="true">→</span></button>
               )}
@@ -93,7 +93,7 @@ export function Statements({ items }) {
         <div className="st-p rise">
           <p className="t-lead leading-snug">{s.text}</p>
           {s.link && (
-            <a className="link mt-5 inline-block font-semibold" href={s.link.to}>{s.link.label} →</a>
+            <a className="link mt-5 inline-block font-semibold" href={href(s.link.to)}>{s.link.label} →</a>
           )}
         </div>
         {s.img && (
@@ -110,7 +110,7 @@ export function Statements({ items }) {
 }
 
 /** The close: the page's colours inverted, the idea said again. */
-export function Cta({ lines, sentence, action = { label: "Contact NIBG", to: "#contact" }, bg, bgPos = "50% 50%" }) {
+export function Cta({ lines, sentence, action = { label: "Contact NIBG", to: "contact" }, bg, bgPos = "50% 50%" }) {
   return (
     <section data-field="ink" data-scrub className={`relative flex min-h-[80svh] overflow-hidden md:min-h-[90svh]${bg ? " cta--photo" : ""}`}>
       {bg && <SectionBg src={bg} pos={bgPos} speed={-0.12} />}
@@ -125,7 +125,7 @@ export function Cta({ lines, sentence, action = { label: "Contact NIBG", to: "#c
             {action.scroll ? (
               <button type="button" className="btn w-full md:w-auto" onClick={() => scrollToId(action.scroll)}>{action.label} <span className="arr" aria-hidden="true">→</span></button>
             ) : (
-              <a className="btn w-full md:w-auto" href={action.to}>{action.label} <span className="arr" aria-hidden="true">→</span></a>
+              <a className="btn w-full md:w-auto" href={href(action.to)}>{action.label} <span className="arr" aria-hidden="true">→</span></a>
             )}
           </div>
         </div>
@@ -148,7 +148,7 @@ export function Overview() {
         <ul className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {OVERVIEW.map((o, i) => (
             <li key={o.id} className="rise" style={{ "--i": (i % 3) + 1 }}>
-              <a href={`#${o.id}`} className="neu-card group flex h-full flex-col gap-5 p-4 pb-7 no-underline">
+              <a href={href(o.id)} className="neu-card group flex h-full flex-col gap-5 p-4 pb-7 no-underline">
                 <span className="wipe block aspect-[16/10] overflow-hidden rounded-[var(--r-sm)]" style={{ "--i": (i % 3) + 1 }}>
                   <img src={o.img} alt="" width="480" height="300" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                 </span>
@@ -183,7 +183,7 @@ export function Explore({ current, count = 3, field = "mist" }) {
         <ul className="grid gap-5 lg:col-span-8">
           {others.map((p, i) => (
             <li key={p.id} className="rise" style={{ "--i": i + 1 }}>
-              <a href={`#${p.id}`} className="go-row neu-card grid grid-cols-[96px_1fr_auto] items-center gap-5 p-3 pr-6 no-underline sm:grid-cols-[180px_1fr_auto] sm:gap-8">
+              <a href={href(p.id)} className="go-row neu-card grid grid-cols-[96px_1fr_auto] items-center gap-5 p-3 pr-6 no-underline sm:grid-cols-[180px_1fr_auto] sm:gap-8">
                 <span className="block aspect-[16/10] overflow-hidden rounded-[var(--r-sm)]">
                   <img src={p.img} alt="" width="360" height="225" loading="lazy" className="h-full w-full object-cover" />
                 </span>

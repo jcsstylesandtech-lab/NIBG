@@ -19,6 +19,10 @@ export const MAP = {
   link: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(MAP_QUERY)}`,
 };
 
+// Address of a page: href("about") → "/about", href("home") → "/".
+// Includes the site's base folder (e.g. "/NIBG/" on GitHub Pages).
+export const href = (id) => `${import.meta.env.BASE_URL}${id === "home" ? "" : id}`;
+
 const img = (name) => `${import.meta.env.BASE_URL}img/${name}`;
 export const IMG = {
   logo: img("logo.jpg"),

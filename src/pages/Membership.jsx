@@ -1,5 +1,5 @@
 import { Hero, Intro, Statements, Cta, Explore } from "../components/Blocks.jsx";
-import { IMG } from "../content.js";
+import { IMG, href } from "../content.js";
 
 export default function Membership() {
   return (
@@ -8,7 +8,7 @@ export default function Membership() {
         field="green"
         lines={["Join the", "alliance."]}
         sentence="For businesses, investors, project promoters, industry associations and institutions working between Nigeria and Indonesia."
-        action={{ label: "Enquire about membership", to: "#contact" }}
+        action={{ label: "Enquire about membership", to: "contact" }}
         img={IMG.membership}
         alt="Entrepreneurs talking over coffee in a members' lounge with patterned cushions"
         bg={IMG.jakarta}
@@ -24,7 +24,7 @@ export default function Membership() {
           Membership categories and how to apply will be published soon. In the meantime, contact us to register
           your interest and the NIBG team will follow up.
         </p>
-        <p><a className="link font-semibold" href="#contact">Register your interest →</a></p>
+        <p><a className="link font-semibold" href={href("contact")}>Register your interest →</a></p>
       </Intro>
 
       <Statements

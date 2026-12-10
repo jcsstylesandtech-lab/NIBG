@@ -8,12 +8,12 @@ async function open(page, path) {
 
 const PAGES = [
   { hash: "", h1: /Two markets\.\s*One alliance\./ },
-  { hash: "#about", h1: /Built on\s*trust\./ },
-  { hash: "#services", h1: /Open doors\.\s*Close deals\./ },
-  { hash: "#membership", h1: /Join the\s*alliance\./ },
-  { hash: "#events", h1: /In the\s*same room\./ },
-  { hash: "#impact", h1: /From talk\s*to trade\./ },
-  { hash: "#contact", h1: /Start the\s*conversation\./ },
+  { hash: "about", h1: /Built on\s*trust\./ },
+  { hash: "services", h1: /Open doors\.\s*Close deals\./ },
+  { hash: "membership", h1: /Join the\s*alliance\./ },
+  { hash: "events", h1: /In the\s*same room\./ },
+  { hash: "impact", h1: /From talk\s*to trade\./ },
+  { hash: "contact", h1: /Start the\s*conversation\./ },
 ];
 
 // Collect script errors on every page.
@@ -30,7 +30,7 @@ test.beforeEach(async ({ page }, info) => {
 });
 
 for (const p of PAGES) {
-  test(`page ${p.hash || "#home"} renders its hero, images and footer`, async ({ page }, info) => {
+  test(`page /${p.hash} renders its hero, images and footer`, async ({ page }, info) => {
     test.setTimeout(60000);
     await open(page, `/${p.hash}`);
     const h1 = page.locator("h1");
@@ -68,9 +68,9 @@ test("navigation reaches every page and marks the current one", async ({ page, i
   for (const p of PAGES.slice(1)) {
     if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
     const nav = page.getByRole("navigation", { name: "Main" }).filter({ visible: true });
-    const link = nav.getByRole("link", { name: new RegExp(`^${p.hash.slice(1)}$`, "i") });
+    const link = nav.getByRole("link", { name: new RegExp(`^${p.hash}$`, "i") });
     await link.click();
-    await expect(page).toHaveURL(new RegExp(`${p.hash}$`));
+    await expect(page).toHaveURL(new RegExp(`/${p.hash}$`));
     await expect(page.locator("h1")).toHaveText(p.h1);
     if (!isMobile) await expect(link).toHaveAttribute("aria-current", "page");
   }
@@ -108,7 +108,7 @@ test("business clock reports when offices are closed", async ({ page }) => {
 });
 
 test("services explorer switches with click and arrow keys", async ({ page }) => {
-  await open(page, "/#services");
+  await open(page, "/services");
   const panel = page.getByRole("tabpanel");
   await expect(panel).toContainText("Trade promotion and market access");
   await page.getByRole("tab", { name: "Investment facilitation" }).click();
@@ -133,7 +133,7 @@ test("contact form validates and reports a confirmed send", async ({ page }) => 
     posted = route.request().postData() || "";
     await route.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' });
   });
-  await open(page, "/#contact");
+  await open(page, "/contact");
   await page.getByRole("button", { name: /Send message/ }).click();
   await expect(page.getByTestId("form-status")).toHaveText("");
   expect(posted).toBeNull();
@@ -147,7 +147,7 @@ test("contact form validates and reports a confirmed send", async ({ page }) => 
 test("contact form never claims a message was sent when the script fails", async ({ page }) => {
   await page.route(CONTACT_SCRIPT, (route) =>
     route.fulfill({ status: 500, contentType: "application/json", body: '{"ok":false,"error":"send"}' }));
-  await open(page, "/#contact");
+  await open(page, "/contact");
   await fillContact(page);
   await page.getByRole("button", { name: /Send message/ }).click();
   await expect(page.getByTestId("form-status")).toHaveText(/can’t send messages right now.*info@nigeriaindonesiabusinessgroup\.com/);
@@ -160,7 +160,32 @@ test("home page gives an overview of every page", async ({ page }) => {
   const tiles = page.locator("#overview a");
   await expect(tiles).toHaveCount(6);
   await tiles.filter({ hasText: "Services" }).click();
-  await expect(page).toHaveURL(/#services$/);
+  await expect(page).toHaveURL(/\/services$/);
+});
+
+test("pages have clean addresses, old # links forward, and Back works", async ({ page }) => {
+  test.setTimeout(60000);
+  let loads = 0;
+  page.on("load", () => loads++);
+  await open(page, "/about");                        // typed straight into the address bar
+  await expect(page.locator("h1")).toHaveText(/Built on\s*trust\./);
+  await expect(page).toHaveTitle(/^About \|/);
+
+  await open(page, "/#services");                    // an old-style link
+  await expect(page).toHaveURL(/\/services$/);
+  await expect(page.locator("h1")).toHaveText(/Open doors/);
+
+  const before = loads;
+  await page.locator("footer").getByRole("link", { name: "Contact", exact: true }).click();
+  await expect(page).toHaveURL(/\/contact$/);
+  await expect(page.locator("h1")).toHaveText(/Start the\s*conversation/);
+  expect(loads).toBe(before);                        // switched page without reloading
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/services$/);
+  await expect(page.locator("h1")).toHaveText(/Open doors/);
+  const hashLinks = await page.locator("a[href^='#']").evaluateAll((as) => as.map((a) => a.getAttribute("href")).filter((h) => h !== "#main"));
+  expect(hashLinks).toEqual([]);
 });
 
 test("navigation hides on scroll and returns when the mouse nears the top", async ({ page, isMobile }) => {
@@ -190,7 +215,7 @@ test("on touch screens the navigation returns when scrolling back up", async ({ 
 });
 
 test("no progress line or underline under the navigation", async ({ page }) => {
-  await open(page, "/#about");
+  await open(page, "/about");
   expect(await page.locator("#bar").count()).toBe(0);
   const after = await page.locator(".nav-link").first().evaluate((el) => getComputedStyle(el, "::after").content);
   expect(["none", "normal"]).toContain(after);
@@ -230,7 +255,7 @@ test("site icon is the logo mark", async ({ page }) => {
 
 test("hero headline: top half green, lower half white", async ({ page }) => {
   test.setTimeout(90000); // opens four pages
-  for (const hash of ["", "#about", "#services", "#contact"]) {
+  for (const hash of ["", "about", "services", "contact"]) {
     await open(page, `/${hash}`);
     expect(await page.locator(".hero-h1 .on-top").evaluate((el) => getComputedStyle(el).color)).toBe("rgb(0, 122, 67)");
     expect(await page.locator(".hero-h1 .on-low").evaluate((el) => getComputedStyle(el).color)).toBe("rgb(255, 255, 255)");
@@ -238,7 +263,7 @@ test("hero headline: top half green, lower half white", async ({ page }) => {
 });
 
 test("contact page shows the contact email, also in the footer", async ({ page }) => {
-  await open(page, "/#contact");
+  await open(page, "/contact");
   const email = page.getByTestId("contact-email");
   await expect(email).toHaveText("info@nigeriaindonesiabusinessgroup.com");
   await expect(email).toHaveAttribute("href", "mailto:info@nigeriaindonesiabusinessgroup.com");
@@ -248,7 +273,7 @@ test("contact page shows the contact email, also in the footer", async ({ page }
 });
 
 test("contact page shows the phone number and office address", async ({ page }) => {
-  await open(page, "/#contact");
+  await open(page, "/contact");
   const phone = page.getByTestId("contact-phone");
   await expect(phone).toHaveText("+234 803 640 4602");
   await expect(phone).toHaveAttribute("href", "tel:+2348036404602");
@@ -261,7 +286,7 @@ test("contact page shows the phone number and office address", async ({ page }) 
 });
 
 test("office section embeds a Google map of the address on the live site", async ({ page }) => {
-  await open(page, "/#contact");
+  await open(page, "/contact");
   await expect(page.getByRole("heading", { name: "Visit our office" })).toBeVisible();
   const map = page.getByTestId("office-map").locator("iframe");
   await expect(map).toHaveAttribute("src", /^https:\/\/www\.google\.com\/maps\?q=12%20Dennis%20Osadebe%20Street.*output=embed/);
@@ -271,7 +296,7 @@ test("office section embeds a Google map of the address on the live site", async
 
 test("inside a framed preview the map falls back to an Open in Google Maps link", async ({ page }) => {
   await page.goto("/");
-  await page.setContent(`<iframe src="${page.url()}#contact" style="width:1200px;height:900px"></iframe>`);
+  await page.setContent(`<iframe src="${page.url()}contact" style="width:1200px;height:900px"></iframe>`);
   const frame = page.frameLocator("iframe");
   await expect(frame.locator("#preloader")).toHaveCount(0, { timeout: 10000 });
   const box = frame.getByTestId("office-map");
@@ -282,7 +307,7 @@ test("inside a framed preview the map falls back to an Open in Google Maps link"
 test("every closing section has its own background photo", async ({ page }) => {
   test.setTimeout(150000); // visits seven pages
   const seen = new Set();
-  for (const hash of ["", "#about", "#services", "#membership", "#events", "#impact", "#contact"]) {
+  for (const hash of ["", "about", "services", "membership", "events", "impact", "contact"]) {
     await open(page, `/${hash}`);
     const img = page.locator(".cta--photo .cta-bg img");
     await expect(img).toHaveCount(1);
@@ -295,15 +320,15 @@ test("every closing section has its own background photo", async ({ page }) => {
 
 test("contact closing section's button scrolls up to the form", async ({ page }) => {
   test.setTimeout(60000);
-  await open(page, "/#contact");
+  await open(page, "/contact");
   await page.locator(".cta--photo").scrollIntoViewIfNeeded();
   await page.locator(".cta--photo").getByRole("button", { name: /Write to us/ }).click();
-  await expect(page).toHaveURL(/#contact$/); // stays on the contact page
+  await expect(page).toHaveURL(/\/contact$/); // stays on the contact page
   await expect(page.locator("#name")).toBeInViewport({ timeout: 5000 });
 });
 
 test("first visit asks about cookies; Essential only keeps the map off and is remembered", { tag: "@consent" }, async ({ page }) => {
-  await open(page, "/#contact");
+  await open(page, "/contact");
   const banner = page.getByTestId("cookie-banner");
   await expect(banner).toBeVisible();
   await expect(banner.getByRole("heading", { name: "Cookies and storage" })).toBeVisible();
@@ -319,7 +344,7 @@ test("first visit asks about cookies; Essential only keeps the map off and is re
 });
 
 test("Accept all loads the Google map; footer Cookie settings reopens the banner", { tag: "@consent" }, async ({ page }) => {
-  await open(page, "/#contact");
+  await open(page, "/contact");
   await page.getByTestId("cookie-banner").getByRole("button", { name: "Accept all" }).click();
   await expect(page.getByTestId("cookie-banner")).toHaveCount(0);
   await expect(page.getByTestId("office-map").locator("iframe")).toHaveAttribute("src", /google\.com\/maps/);
@@ -331,7 +356,7 @@ test("Accept all loads the Google map; footer Cookie settings reopens the banner
 });
 
 test("Show map on the contact page gives consent and loads the map", { tag: "@consent" }, async ({ page }) => {
-  await open(page, "/#contact");
+  await open(page, "/contact");
   await page.getByTestId("cookie-banner").getByRole("button", { name: "Essential only" }).click();
   await page.getByTestId("office-map").getByRole("button", { name: "Show map" }).click();
   await expect(page.getByTestId("office-map").locator("iframe")).toHaveCount(1);
@@ -339,10 +364,10 @@ test("Show map on the contact page gives consent and loads the map", { tag: "@co
 
 test("privacy policy page is reachable from the footer on every page", async ({ page }) => {
   test.setTimeout(90000);
-  for (const hash of ["", "#services", "#contact"]) {
+  for (const hash of ["", "services", "contact"]) {
     await open(page, `/${hash}`);
     await page.locator("footer").getByRole("link", { name: "Privacy policy" }).first().click();
-    await expect(page).toHaveURL(/#privacy$/);
+    await expect(page).toHaveURL(/\/privacy$/);
     await expect(page.locator("h1")).toHaveText(/Your privacy,\s*plainly put\./);
   }
   await expect(page).toHaveTitle(/Privacy policy \| Nigerian Indonesian Business Group/);
@@ -353,7 +378,7 @@ test("privacy policy page is reachable from the footer on every page", async ({ 
 });
 
 test("privacy contents jump to a section and cookie settings open from the policy", async ({ page }) => {
-  await open(page, "/#privacy");
+  await open(page, "/privacy");
   await page.getByRole("navigation", { name: "Privacy policy contents" }).getByRole("button", { name: "Your rights" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Your rights" })).toBeInViewport({ timeout: 5000 });
   await page.getByRole("button", { name: "open cookie settings" }).click();
@@ -363,14 +388,14 @@ test("privacy contents jump to a section and cookie settings open from the polic
 test("cookie banner links to the privacy policy", { tag: "@consent" }, async ({ page }) => {
   await open(page, "/");
   await page.getByTestId("cookie-banner").getByRole("link", { name: "Privacy policy" }).click();
-  await expect(page).toHaveURL(/#privacy$/);
+  await expect(page).toHaveURL(/\/privacy$/);
   await expect(page.locator("h1")).toHaveText(/Your privacy/);
 });
 
 test("terms and conditions page is reachable from the footer", async ({ page }) => {
-  await open(page, "/#about");
+  await open(page, "/about");
   await page.locator("footer").getByRole("link", { name: "Terms and conditions" }).first().click();
-  await expect(page).toHaveURL(/#terms$/);
+  await expect(page).toHaveURL(/\/terms$/);
   await expect(page.locator("h1")).toHaveText(/Clear terms,\s*fair use\./);
   await expect(page).toHaveTitle(/Terms and conditions \| Nigerian Indonesian Business Group/);
   for (const name of ["About these terms", "Using this website", "Information on this site", "Our name, logo and content", "Governing law", "Contact us"]) {
@@ -379,13 +404,13 @@ test("terms and conditions page is reachable from the footer", async ({ page }) 
   await page.getByRole("navigation", { name: "Terms and conditions contents" }).getByRole("button", { name: "Governing law" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Governing law" })).toBeInViewport({ timeout: 5000 });
   await page.locator("#terms").getByRole("link", { name: "privacy policy" }).click();
-  await expect(page).toHaveURL(/#privacy$/);
+  await expect(page).toHaveURL(/\/privacy$/);
 });
 
 test.describe("smooth scrolling", () => {
   test("wheel scrolling glides to its target instead of jumping", async ({ page, isMobile }) => {
     test.skip(isMobile, "touch screens keep native momentum scrolling");
-    await open(page, "/#about");
+    await open(page, "/about");
     expect(await page.evaluate(() => !!window.__lenis)).toBe(true);
     // Sample the scroll position every frame inside the page, so a slow test
     // machine can't distort the timing.
@@ -421,7 +446,7 @@ test.describe("smooth scrolling", () => {
   });
 
   test("parallax photos hold still between frames (no wobble)", async ({ page }) => {
-    await open(page, "/#about");
+    await open(page, "/about");
     await page.evaluate(() => window.scrollTo(0, document.querySelector(".collage").getBoundingClientRect().top + window.scrollY - 300));
     await page.waitForTimeout(3000);   // let late layout (fonts, lazy images) settle
     const read = () => page.evaluate(() => {
@@ -442,7 +467,7 @@ test.describe("smooth scrolling", () => {
 
 test("every hero has a background photo; red content sections never do", async ({ page }) => {
   test.setTimeout(180000); // visits nine pages
-  const pages = { "": true, "#about": true, "#services": true, "#membership": true, "#events": true, "#impact": true, "#contact": true, "#privacy": true, "#terms": true };
+  const pages = { "": true, "about": true, "services": true, "membership": true, "events": true, "impact": true, "contact": true, "privacy": true, "terms": true };
   for (const [hash, expectBg] of Object.entries(pages)) {
     await open(page, `/${hash}`);
     await expect(page.locator(".hero .hero-bg")).toHaveCount(expectBg ? 1 : 0);
@@ -453,7 +478,7 @@ test("every hero has a background photo; red content sections never do", async (
 
 test("events gallery shows every photo and opens a full-screen viewer", async ({ page, isMobile }, info) => {
   test.setTimeout(120000);
-  await open(page, "/#events");
+  await open(page, "/events");
   const gallery = page.getByTestId("gallery");
   await gallery.scrollIntoViewIfNeeded();
   const tiles = gallery.getByRole("button");

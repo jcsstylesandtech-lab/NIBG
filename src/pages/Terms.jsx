@@ -1,6 +1,6 @@
 import { Hero } from "../components/Blocks.jsx";
 import { PolicyLayout, Part } from "../components/PolicyLayout.jsx";
-import { IMG, ORG } from "../content.js";
+import { IMG, ORG, href } from "../content.js";
 
 // Website terms and conditions, in plain language.
 // TODO: have NIBG's legal adviser review these before launch.
@@ -42,7 +42,7 @@ export default function Terms() {
           </p>
           <p>
             How we handle personal information is explained separately in our{" "}
-            <a className="link font-semibold" href="#privacy">privacy policy</a>.
+            <a className="link font-semibold" href={href("privacy")}>privacy policy</a>.
           </p>
         </Part>
 
