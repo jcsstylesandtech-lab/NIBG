@@ -34,12 +34,14 @@ Once the domain's SSL certificate works, turn on the https redirect in
 ## Redeploy to GitHub Pages
 
 The site lives in the `/NIBG/` folder there, so build with that base, and
-copy `index.html` to `404.html` so addresses like `/NIBG/about` load the site.
+give each page its own folder so addresses like `/NIBG/about` load the site.
 
 ```bash
 BASE_PATH=/NIBG/ npm run build
-# copy dist/ to an empty folder, copy index.html to 404.html,
-# add an empty .nojekyll file, then:
+# copy dist/ to an empty folder, delete .htaccess and contact.php (unused
+# there), copy index.html to 404.html and to <page>/index.html for each page
+# (about services membership events impact contact privacy terms) so every
+# address loads normally, add an empty .nojekyll file, then:
 git init -b gh-pages && git add -A && git commit -m "Deploy"
 git push -f https://github.com/jcsstylesandtech-lab/NIBG.git gh-pages
 node scripts/check-live.mjs https://jcsstylesandtech-lab.github.io/NIBG/
